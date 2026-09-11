@@ -1,0 +1,177 @@
+# AgentForge
+
+AgentForge is a Java-based experimental Agent runtime and governance project focused on production-oriented engineering: durable execution, tool governance, retrieval evaluation, safe promotion, rollback, and enterprise-system integration.
+
+> Status: V0.7 — Production Knowledge Platform. The project is under active development and is not presented as a drop-in production platform.
+
+## Why AgentForge
+
+The project explores the boundary between a general Agent framework and the controls required when an Agent is connected to real enterprise systems.
+
+Key areas:
+
+- durable Conversation / Execution / Trace persistence;
+- Tool Calling with risk classification and policy decisions;
+- Human-in-the-loop confirmation for high-risk write tools;
+- retry / failure classification and repeated-call suppression;
+- execution-scoped Retrieval Budget;
+- Hybrid RAG with BM25 + dense vector + RRF + reranking + answerability admission;
+- isolated Gold Dataset evaluation and production promotion gates;
+- explicit runtime smoke verification and rollback state.
+
+## Architecture
+
+```text
+HTTP / SSE
+  -> Agent Runtime
+  -> Conversation + Context Restore
+  -> Execution
+  -> Model / Tool reasoning
+       -> Tool Governance
+       -> External IoT Adapter (optional)
+       -> Knowledge Retrieval
+  -> Assistant Message
+  -> Durable Trace
+  -> terminal Execution
+  -> durable done
+```
+
+The codebase is a modular monolith. MySQL stores durable application facts, Redis stores hot runtime state, and Elasticsearch is used as a rebuildable retrieval index.
+
+## Modules
+
+```text
+agentforge-core
+agentforge-model
+agentforge-agent
+agentforge-tool
+agentforge-conversation
+agentforge-runtime
+agentforge-rag
+agentforge-workflow
+agentforge-observability
+agentforge-infrastructure
+agentforge-app
+```
+
+## Tool Governance
+
+The runtime records machine-readable policy and governance semantics rather than relying on model wording.
+
+Examples:
+
+```text
+riskLevel
+readOnly
+policyDecision
+confirmationStatus
+failureCode
+retryable
+governanceDecision
+outboundAttempts
+outboundOutcome
+```
+
+A restricted demo write tool is disabled by default. Its identifiers, device IDs, backend paths, command IDs, timestamps, and payloads in this repository are synthetic examples only.
+
+## Production RAG
+
+The current retrieval pipeline is:
+
+```text
+BM25 + Vector
+      ↓
+RRF
+      ↓
+Reranker
+      ↓
+Answerability Judge
+      ↓
+Knowledge / No-answer
+```
+
+V0.7 includes an isolated evaluation corpus, candidate-stage benchmarking, RRF parameter sweeps, query-strategy comparison, end-to-end promotion checks, targeted stability rechecks, production smoke tests, and rollback tooling.
+
+The accepted runtime promotion target for Slice 1B-4 is:
+
+```text
+Query Strategy = ORIGINAL
+Query Rewrite   = OFF
+RRF k           = 5
+```
+
+The repository may still retain historical source defaults until the separate source-baseline codification change is merged. Historical evaluation references to `REWRITE + k=60` describe the legacy control, not the target production configuration.
+
+## External IoT Integration
+
+The HTTP adapter is intentionally configurable. Public defaults use synthetic endpoints:
+
+```text
+/api/iot/devices/{deviceId}
+/api/iot/devices/{deviceId}/details
+/api/iot/devices/{deviceId}/events/history
+/api/iot/devices/{deviceId}/properties/latest
+/api/iot/device-commands
+```
+
+Credentials are read only from local/deployment configuration and must never be committed. The default mode is `demo`.
+
+The public repository does not contain production credentials, private service URLs, customer identifiers, or production device identifiers. Historical integration notes have been replaced by synthetic examples.
+
+## Development
+
+Requirements:
+
+- JDK 17+
+- Maven
+- MySQL
+- Redis
+- optional Elasticsearch for Hybrid RAG
+- optional DashScope credentials for real-model tests
+
+Initialize local configuration:
+
+```powershell
+.\scripts\setup-dev.ps1
+```
+
+Configure MySQL / Redis:
+
+```powershell
+.\scripts\configure-infra.ps1
+```
+
+Run tests:
+
+```powershell
+.\scripts\mvn.ps1 clean test
+```
+
+Run with the configured model provider:
+
+```powershell
+.\scripts\run-dashscope.ps1
+```
+
+See `.env.example` for non-secret configuration examples.
+
+## Security
+
+Do not commit:
+
+- API keys or access tokens;
+- database / Redis / Elasticsearch passwords;
+- internal hostnames or private IP addresses;
+- customer or tenant data;
+- production device IDs;
+- production logs or trace exports.
+
+See [SECURITY.md](SECURITY.md) and [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md).
+
+## Documentation
+
+Architecture and milestone documents live under `docs/`. Documents that describe external-system integration use synthetic values and are intended to demonstrate engineering decisions rather than expose any production system contract.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
