@@ -1,5 +1,7 @@
 # AgentForge
 
+> **Repository navigation:** This repository documents the V0.7 public baseline. The separate [AgentForge repository](https://github.com/kianWei721/agentforge) currently documents the newer V0.14 development line. Compare the respective README and release policies before choosing a baseline. This note does not imply that either repository is deprecated or that their histories are interchangeable.
+
 AgentForge is a Java-based experimental Agent runtime and governance project focused on production-oriented engineering: durable execution, tool governance, retrieval evaluation, safe promotion, rollback, and enterprise-system integration.
 
 > Status: V0.7 — Production Knowledge Platform. The project is under active development and is not presented as a drop-in production platform.
